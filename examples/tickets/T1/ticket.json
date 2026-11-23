@@ -1,0 +1,7 @@
+{
+  "parentSha": "289960551e29cf423ec281c9bd6d1d3e92b5839b",
+  "mergedSha": "b2fbaad5814f61b943f5d1db37daf74f62eaf2fb",
+  "size": "warm-up",
+  "oneLine": "Add slugifyMany(): unique slugs for a list",
+  "hiddenTotal": 4
+}

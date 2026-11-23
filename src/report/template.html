@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Bench Results</title>
+<style>
+:root{color-scheme:light;
+  --bg:#f5f5f3;--card:#ffffff;--fg:#17171b;--mf:#5c5c66;--bd:#e2e2de;--mu:#ececea;
+  --ok:#16a34a;--wn:#d97706;--bad:#dc2626;--inf:#2563eb;
+  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#6250d6;--s5:#c03f8d;--s6:#eda100;--tipbg:#17171b;--tipfg:#f3f3f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#0e0e11;--card:#17171b;--fg:#e7e7ea;--mf:#9b9ba6;--bd:#2a2a31;--mu:#222228;
+  --ok:#34d399;--wn:#fbbf24;--bad:#f87171;--inf:#60a5fa;
+  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#9085e9;--s5:#d55181;--s6:#c98500;--tipbg:#f3f3f5;--tipfg:#17171b}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#0e0e11;--card:#17171b;--fg:#e7e7ea;--mf:#9b9ba6;--bd:#2a2a31;--mu:#222228;
+  --ok:#34d399;--wn:#fbbf24;--bad:#f87171;--inf:#60a5fa;
+  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#9085e9;--s5:#d55181;--s6:#c98500;--tipbg:#f3f3f5;--tipfg:#17171b}
+html,body{margin:0;background:var(--bg)}
+.mb{color:var(--fg);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums;max-width:1440px;margin:0 auto;padding:24px 16px 32px}
+@media (min-width:900px){.mb{padding:28px 24px 40px}}
+.mb *{box-sizing:border-box}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.mut{color:var(--mf)}
+a{color:inherit;text-decoration-color:color-mix(in srgb,var(--mf) 60%,transparent);text-underline-offset:2px}
+a:hover{text-decoration-color:var(--fg)}
+.hdr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 16px}
+.eyebrow{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mf);font-weight:600}
+h1{font-size:20px;line-height:1.25;margin:2px 0 0;font-weight:650;letter-spacing:-.01em}
+.ans{margin:4px 0 0;color:var(--mf);max-width:820px}
+.ans b{color:var(--fg);font-weight:550}
+.tag{font-size:11px;border:1px solid var(--bd);border-radius:999px;padding:2px 9px;color:var(--mf);white-space:nowrap}
+h2{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mf);margin:28px 0 10px}
+h2::after{content:"";flex:1;height:1px;background:var(--bd)}
+h3{font-size:13px;font-weight:600;margin:0 0 2px}
+.sub{font-size:11.5px;color:var(--mf);margin:0 0 12px}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;min-width:0}
+.bt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:10px}
+.bt h3{margin:0}
+.bt span{font-size:11px;color:var(--mf)}
+.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;vertical-align:0}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
+/* head to head */
+.verdict{margin:0 0 16px;font-size:13.5px;max-width:900px}
+.verdict b{font-weight:600}
+.h2h{display:grid;grid-template-columns:minmax(0,1fr);gap:20px 32px}
+@media (min-width:700px){.h2h{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1200px){.h2h{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.met h4{font-size:13px;font-weight:600;margin:0}
+.met .dir{font-size:11px;color:var(--mf);margin:1px 0 8px}
+.hb{display:grid;grid-template-columns:50px minmax(0,1fr) 124px;gap:8px;align-items:center;font-size:12px;line-height:24px}
+.hb .bar{height:12px;border-radius:0 4px 4px 0;min-width:2px}
+.hb .stk{height:12px}
+.hb .stk i:first-child{border-radius:0 2px 2px 0}
+.hb .v{white-space:nowrap;font-weight:600}
+.hb .v em{font-style:normal;font-weight:600;font-size:10px;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--bd);border-radius:999px;padding:0 5px;margin-left:5px;color:var(--fg)}
+.hb .v small{font-weight:400;color:var(--mf);font-size:10.5px;margin-left:3px}
+.h2hfoot{margin-top:14px;font-size:11px;color:var(--mf)}
+/* tables */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;font-weight:600;color:var(--mf);text-align:left;padding:0 6px 8px;border-bottom:1px solid var(--bd);vertical-align:bottom}
+td{padding:9px 6px;border-bottom:1px solid var(--bd);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+th:first-child,td:first-child{padding-left:0}
+th.r,td.r{text-align:right}
+#sb{min-width:640px}
+#sb th .t{color:var(--fg);font-size:12px}
+#sb th .one{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:400;max-width:300px;margin:2px 0 4px;line-height:1.35}
+.ns{display:inline-block;white-space:nowrap;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:0 6px;border:1px dashed var(--bd);border-radius:999px;color:var(--mf);margin-left:6px;vertical-align:1px}
+td.nm{white-space:nowrap}
+td.nm b{font-weight:600;font-size:14px}
+td.nm div{font-size:11px;color:var(--mf);margin-left:16px}
+@media (max-width:899px){td.nm .mdl{display:none}#sb th .one{-webkit-line-clamp:3}}
+.rr{display:grid;grid-template-columns:10px 46px 30px auto;gap:0 5px;align-items:center;font-size:12px;line-height:21px;white-space:nowrap;width:max-content}
+.rr .h{font-weight:600}
+.rr sup a{color:var(--fg);font-weight:600;text-decoration:none}
+.rr .wait{grid-column:span 3;color:var(--mf)}
+.pip{display:inline-block;width:10px;height:10px;border-radius:50%}
+.pip.ok{background:var(--ok)}.pip.wn{background:var(--wn)}.pip.bad{background:var(--bad)}
+.pip.running{border:2px solid var(--inf);animation:pulse 1.4s infinite}
+.pip.pending,.pip.none{border:2px solid color-mix(in srgb,var(--mf) 55%,transparent)}
+.pip.none{border-style:dashed}
+.pip.gaveup{border:2px solid var(--bad)}
+@keyframes pulse{50%{opacity:.35}}
+.tot{text-align:right;font-weight:650;font-size:14px;white-space:nowrap}
+.tot small{display:block;font-size:11px;color:var(--mf);font-weight:400}
+.tot.hl{font-size:16px}
+.sbfoot{margin-top:12px;font-size:11px;color:var(--mf);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+.sbfoot span{display:inline-flex;align-items:center;gap:6px}
+.below,.charts{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+@media (min-width:1100px){.below{grid-template-columns:1fr 1.15fr}.charts{grid-template-columns:3fr 2fr}}
+/* rounds strip */
+.rs{display:grid;grid-template-columns:auto repeat(var(--nt),minmax(0,1fr));gap:8px 14px;align-items:center}
+.rs .hd{font-size:11px;color:var(--mf)}
+.track{display:grid;grid-template-columns:repeat(6,1fr);height:22px;position:relative}
+.track::before{content:"";position:absolute;left:8%;right:8%;top:50%;height:1px;background:var(--bd)}
+.track.empty{opacity:.45}
+.slot{display:flex;align-items:center;justify-content:center;gap:2px;position:relative}
+.slot.cap{border:1px dashed color-mix(in srgb,var(--bad) 55%,transparent);border-radius:4px}
+.slot .d{width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 2px var(--card);cursor:default}
+.d.ok{background:var(--ok)}.d.wn{background:var(--wn)}.d.bad{background:var(--bad)}
+.axis{display:grid;grid-template-columns:repeat(6,1fr);font-size:11px;color:var(--mf);text-align:center}
+.rsn{font-size:12px;white-space:nowrap}
+/* failed list */
+ol.fails{margin:0;padding:0;list-style:none;display:grid;gap:12px;font-size:12px}
+ol.fails li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;scroll-margin-top:16px}
+ol.fails li:target{outline:2px solid color-mix(in srgb,var(--inf) 55%,transparent);outline-offset:4px;border-radius:4px}
+ol.fails .n{color:var(--fg);font-weight:650}
+ol.fails .rc{font-weight:550}
+ol.fails .rc.na{font-weight:400;font-style:italic;color:var(--mf)}
+ol.fails .w{color:var(--mf);font-size:11px;margin-top:1px}
+.out{font-size:10.5px;font-weight:650;letter-spacing:.04em;padding:0 6px;border-radius:4px;background:var(--mu);color:var(--fg);white-space:nowrap}
+details{margin-top:4px;font-size:11px;color:var(--mf)}
+summary{cursor:pointer;width:max-content}
+details ul{margin:4px 0 0;padding-left:16px}
+.empty-msg{color:var(--mf);font-size:12px}
+/* charts */
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-size:11px;fill:var(--mf);font-family:inherit}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--mf);margin-top:10px}
+.leg span{display:inline-flex;align-items:center;gap:5px}
+.charts>.box{display:flex;flex-direction:column}
+.bars{display:grid;gap:16px;flex:1;align-content:start;margin-top:6px}
+.br .top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+.br .top b{font-weight:650}
+.stk{display:flex;gap:2px;height:14px}
+.stk i{display:block;height:100%;border-radius:2px;min-width:2px}
+.stk i:first-child{border-radius:4px 2px 2px 4px}.stk i:last-child{border-radius:2px 4px 4px 2px}
+.br .seg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:11px;color:var(--mf);margin-top:4px}
+.br.none .top{color:var(--mf)}
+/* ledger */
+#ledger{min-width:980px;font-size:12.5px}
+#ledger th,#ledger td{text-align:right;white-space:nowrap}
+#ledger th:first-child,#ledger td:first-child{text-align:left}
+#runs{min-width:980px;font-size:12px}
+#runs td,#runs th{white-space:nowrap}
+#runs td.nt{white-space:normal;min-width:120px}
+td .x{font-size:11px;margin-left:4px;color:var(--mf)}
+.pips{display:inline-flex;gap:3px;vertical-align:-1px;margin-right:6px}
+.pips i{width:9px;height:9px;border-radius:2px;background:var(--mu);border:1px solid var(--bd)}
+.pips i.on{background:var(--ok);border-color:transparent}
+.foot{font-size:11.5px;color:var(--mf);margin:0;padding-left:18px;display:grid;gap:4px}
+.foot b{color:var(--fg);font-weight:550}
+#tip{position:fixed;z-index:10;pointer-events:none;background:var(--tipbg);color:var(--tipfg);font-size:11.5px;line-height:1.4;padding:6px 9px;border-radius:6px;white-space:pre-line;max-width:300px;box-shadow:0 4px 14px rgb(0 0 0 / .25);opacity:0;transition:opacity .08s}
+[data-tip]{cursor:default}
+[data-tip]:focus-visible{outline:2px solid var(--inf);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.mb *{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="mb">
+  <div class="hdr">
+    <div>
+      <div class="eyebrow">model-bench · results</div>
+      <h1>Which coder ships a correct change, and at what cost?</h1>
+      <p class="ans"><b>Shippable</b> = the codex review reached CLEAN and the run is correct. <b>Correct</b> = at least one hidden test ran and every one that ran passed (skipped ones not counted), whatever the review said. Fable orchestrates every run; only the coder changes.</p>
+      <p class="ans" id="setup"></p>
+    </div>
+    <span class="tag" id="stamp"></span>
+  </div>
+
+  <h2>Head to head</h2>
+  <div class="box">
+    <p class="verdict" id="verdict"></p>
+    <div class="h2h" id="h2h"></div>
+    <div class="h2hfoot" id="h2hfoot"></div>
+  </div>
+
+  <h2>Scoreboard</h2>
+  <div class="box">
+    <div class="bt"><h3>Shippable runs per ticket and repeat</h3><span id="sbsub"></span></div>
+    <div class="tw"><table id="sb"></table></div>
+    <div class="sbfoot" id="sbfoot"></div>
+  </div>
+  <div class="below">
+    <div class="box">
+      <div class="bt"><h3>Review rounds used</h3><span>dot = one counted run · dashed slot = cap of <span id="cap"></span></span></div>
+      <div class="tw"><div class="rs" id="rs"></div></div>
+    </div>
+    <div class="box">
+      <div class="bt"><h3>Failed and non-shippable runs</h3><span>root cause written by hand after reading the trace</span></div>
+      <ol class="fails" id="fails"></ol>
+    </div>
+  </div>
+
+  <h2>Time, tokens and cost</h2>
+  <div class="charts">
+    <div class="box"><h3>Hidden-test pass rate vs wall clock</h3><p class="sub" id="scsub"></p><div id="scatter"></div><div class="leg" id="sleg"></div></div>
+    <div class="box"><h3>Where the tokens went</h3><p class="sub">Tokens processed across each coder's counted runs, including cache reads, split by who spent them. Reviewer tokens are not measured.</p><div class="bars" id="bars"></div><div class="leg" id="bleg"></div></div>
+  </div>
+  <div class="box" style="margin-top:10px">
+    <h3>Ledger per coder</h3><p class="sub">Counted runs only. $ is API-equivalent; a local coder's $ is the Fable orchestrator alone.</p>
+    <div class="tw"><table id="ledger"></table></div>
+  </div>
+  <div class="box" style="margin-top:10px">
+    <h3>Every counted run</h3><p class="sub">Times in Eastern.</p>
+    <div class="tw"><table id="runs"></table></div>
+  </div>
+
+  <h2>Notes</h2>
+  <div class="box"><ul class="foot" id="foot"></ul></div>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+const DATA = /*DATA*/null;
+(function () {
+const D = DATA, $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SLOT = { opus: 1, astra: 2, qwen: 3, gemma: 4, neon: 5, haiku: 6 }; // fixed categorical order, validated light and dark
+const C = Object.fromEntries(D.coders.map((c) => [c.id, c]));
+const col = (id) => `var(--s${SLOT[id] || 1})`;
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const med = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return !s.length ? null : s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const tk = (n) => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(Math.round(n));
+const usd = (n) => '$' + n.toFixed(2);
+const mins = (m) => m == null ? '—' : (m < 10 ? m.toFixed(1) : String(Math.round(m))) + 'm';
+const et = (iso) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+const hid = (r) => r.hidden ? `${r.hidden[0]}/${r.hidden[1]}` : '—';
+const st = (r) => r.shippable ? 'ok' : (r.clean !== r.correct) ? 'wn' : 'bad';
+const ST = { ok: 'shippable', wn: 'CLEAN or correct, not both', bad: 'neither CLEAN nor correct' };
+const tipAttr = (t) => `data-tip="${esc(t)}" tabindex="0"`;
+const runs = D.runs, byId = Object.fromEntries(runs.map((r) => [r.runId, r]));
+const front = runs.filter((r) => C[r.coder].kind === 'frontier');
+const planned = D.cells.length; // one per batch entry
+const cellOf = (t, c, rep) => D.cells.find((x) => x.ticket === t && x.coder === c && x.rep === rep);
+const started = new Set(D.cells.map((x) => x.ticket));
+const fails = runs.filter((r) => !r.shippable).sort((a, b) => D.tickets.findIndex((t) => t.id === a.ticket) - D.tickets.findIndex((t) => t.id === b.ticket) || SLOT[a.coder] - SLOT[b.coder] || a.rep - b.rep);
+const failNo = Object.fromEntries(fails.map((r, i) => [r.runId, i + 1]));
+const runTip = (r) => `${C[r.coder].name} · ${r.ticket} rep ${r.rep} (attempt ${r.attempt})\n${r.outcome} · hidden ${hid(r)} · ${ST[st(r)]}\n${r.rounds} review rounds · ${mins(r.wallMin)} wall · ${mins(r.coderMin)} coder`;
+
+$('stamp').textContent = `${runs.length} of ${planned} runs counted · built ${et(D.generatedAt)}`;
+
+const OP = [1, .5]; // solid = coder, faded = Fable, in every split bar
+const eff = (e) => e ? `${e} effort` : 'default settings';
+$('setup').innerHTML = `<b>Models:</b> ${D.coders.map((c) => `${esc(c.name)} <span class="mono">${esc(c.model)}</span> (${eff(c.effort)})`).join(' · ')}. Orchestrator: Fable <span class="mono">${esc(D.orchestrator.model)}</span> (${eff(D.orchestrator.effort)}). Reviewer: <span class="mono">${esc(D.reviewer.model)}</span> (${eff(D.reviewer.effort)}).`;
+// ---- head to head: one small chart per question, coders in fixed order, own axis each
+const per = D.coders.map((c) => {
+  const rs = runs.filter((r) => r.coder === c.id), n = rs.length || 1;
+  return { c, n: rs.length, ship: rs.filter((r) => r.shippable).length, corr: rs.filter((r) => r.correct).length,
+    wall: med(rs.map((r) => r.wallMin)), coderMin: med(rs.map((r) => r.coderMin)),
+    usdC: sum(rs.map((r) => r.usdCoder)) / n, usdF: sum(rs.map((r) => r.usdFable)) / n,
+    tokC: sum(rs.map((r) => r.tokCoder)) / n, tokF: sum(rs.map((r) => r.tokFable)) / n };
+}).filter((a) => a.n);
+const rate = (a) => a.ship / a.n, topRate = Math.max(...per.map(rate)), leaders = per.filter((a) => rate(a) === topRate);
+const loc = (a) => a.c.kind === 'local';
+const METRICS = [
+  { k: 'Shippable runs', dir: 'share of runs that passed review and every hidden test · higher is better', hi: true, max: 1, v: rate,
+    f: (a) => `${a.ship}/${a.n}`, tip: (a) => `${a.ship} of ${a.n} shippable · ${a.corr} of ${a.n} correct` },
+  { k: 'Time per run', dir: 'median wall clock, start to finish · lower is better', v: (a) => a.wall,
+    f: (a) => mins(a.wall), tip: (a) => `median ${mins(a.wall)} wall · ${mins(a.coderMin)} of it the coder` },
+  { k: 'Cost per run', dir: 'average API $ · solid = coder, light = Fable orchestrating it · lower total is better', v: (a) => a.usdC + a.usdF,
+    parts: (a) => [a.usdC, a.usdF], f: (a) => usd(a.usdC + a.usdF) + `<small>coder ${loc(a) ? '$0 local' : usd(a.usdC)}</small>`,
+    tip: (a) => `coder ${loc(a) ? '$0 (local GPU)' : usd(a.usdC)} + Fable ${usd(a.usdF)} per run` },
+  { k: 'Tokens per run', dir: 'average tokens processed, incl. cache reads · lower is better', v: (a) => a.tokC + a.tokF,
+    f: (a) => tk(a.tokC + a.tokF), tip: (a) => `coder ${tk(a.tokC)} + Fable ${tk(a.tokF)} per run` },
+];
+// "best" is judged only among the coders with the top shippable rate: a cheap coder that fails is not a better one
+const bestOf = (m) => !leaders.length ? null : leaders.reduce((b, a) => (m.hi ? m.v(a) > m.v(b) : m.v(a) < m.v(b)) ? a : b);
+$('h2h').innerHTML = METRICS.map((m) => {
+  // best to worst: coders that ship more come first, then by this measure, so the top row is the pick
+  const max = m.max || Math.max(...per.map(m.v)) || 1, best = bestOf(m);
+  const rows = [...per].sort((a, b) => rate(b) - rate(a) || (m.hi ? m.v(b) - m.v(a) : m.v(a) - m.v(b)));
+  return `<div class="met"><h4>${m.k}</h4><p class="dir">${m.dir}</p>${rows.map((a) => `<div class="hb" ${tipAttr(`${a.c.name} · ${m.k}\n${m.tip(a)}`)}><span>${esc(a.c.name)}</span>
+    ${m.parts ? `<span class="stk" style="width:${m.v(a) / max * 100}%">${m.parts(a).map((v, i) => v > 0 ? `<i style="width:${v / m.v(a) * 100}%;background:${col(a.c.id)};opacity:${OP[i]}"></i>` : '').join('')}</span>`
+      : `<span class="bar" style="width:${m.v(a) / max * 100}%;background:${col(a.c.id)}"></span>`}<span class="v">${m.f(a)}${a === best && per.length > 1 ? '<em>best</em>' : ''}</span></div>`).join('')}</div>`;
+}).join('');
+const names = (xs) => xs.map((a) => `<b>${esc(a.c.name)}</b>`).join(xs.length > 2 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1');
+const others = per.filter((a) => !leaders.includes(a));
+$('verdict').innerHTML = (!leaders.length ? 'No run is counted yet.' : leaders.length > 1
+  ? `${names(leaders)} shipped ${topRate === 1 ? 'every run' : `${Math.round(topRate * 100)}% of runs`}. Of those, ${names([bestOf(METRICS[2])])} is cheapest, ${names([bestOf(METRICS[1])])} is fastest and ${names([bestOf(METRICS[3])])} uses the fewest tokens.`
+  : `${names(leaders)} has the best shippable rate (${leaders[0].ship}/${leaders[0].n}).`) +
+  (others.length ? ` ${others.map((a) => `${esc(a.c.name)} shipped ${a.ship}/${a.n}`).join(', ')}.` : '');
+$('h2hfoot').textContent = `Each chart is sorted best to worst: coders that ship more come first, then by that chart's measure, so the top row is the best pick. ${runs.length} of ${planned} planned runs counted. Reviewer cost is not measured for anyone. Local coders' $ is Fable only (GPU power not counted). ${D.coders.some((c) => c.id === 'neon') ? 'Neon is priced at the Gemini API list price, since agy reports no $.' : ''}`;
+
+// ---- scoreboard
+let h = `<thead><tr><th>Coder</th>${D.tickets.map((t) => `<th><span class="t mono">${esc(t.id)}</span>${started.has(t.id) ? '' : '<span class="ns">not started</span>'}
+  ${t.oneLine ? `<div class="one" title="${esc(t.oneLine)}">${esc(t.oneLine)}</div>` : ''}<div>${esc(t.size || '')}${t.hiddenTotal ? ` · ${t.hiddenTotal} hidden tests` : ''}</div><span class="mono">hidden · rnds · wall</span></th>`).join('')}
+  <th class="r">Shippable<br>runs</th><th class="r">Pass<br>≥1×</th><th class="r">Pass<br>every</th><th class="r">Med<br>rnds</th></tr></thead><tbody>`;
+for (const c of D.coders) {
+  const s = D.summary[c.id];
+  h += `<tr><td class="nm"><span class="sw" style="background:${col(c.id)}"></span><b>${esc(c.name)}</b><div>${c.kind}<span class="mdl"> · <span class="mono">${esc(c.model)}</span>${c.effort ? ` · ${c.effort}` : ''}</span></div></td>`;
+  for (const t of D.tickets) {
+    h += '<td>';
+    for (let rep = 1; rep <= D.reps; rep++) {
+      const x = cellOf(t.id, c.id, rep), r = x && x.runId && byId[x.runId];
+      if (r) {
+        const n = failNo[r.runId];
+        h += `<div class="rr"><span class="pip ${st(r)}" ${tipAttr(runTip(r))}></span><span class="h">${hid(r)}${n ? `<sup><a href="#f${n}">${n}</a></sup>` : ''}</span><span>${r.rounds} rd</span><span class="mut">${mins(r.wallMin)}</span></div>`;
+      } else {
+        const state = x ? x.state : 'none', label = { running: 'running', pending: 'queued', 'gave-up': 'gave up', none: 'not started' }[state];
+        h += `<div class="rr"><span class="pip ${state.replace('-', '')}" ${tipAttr(`${c.name} · ${t.id} rep ${rep}: ${label}`)}></span><span class="wait">${label}</span></div>`;
+      }
+    }
+    h += '</td>';
+  }
+  if (s) {
+    const scored = D.tickets.filter((t) => runs.some((r) => r.coder === c.id && r.ticket === t.id)).length;
+    h += `<td class="tot hl">${s.shippable}/${s.total}<small>correct ${s.correct}/${s.total}</small></td>
+      <td class="tot">${s.passAtLeastOnce}/${scored}<small>tickets</small></td><td class="tot">${s.passEveryTime}/${scored}<small>tickets</small></td>
+      <td class="tot">${s.medianRounds}<small>${s.total} run${s.total === 1 ? '' : 's'}</small></td></tr>`;
+  } else h += '<td class="tot mut">—</td><td class="tot mut">—</td><td class="tot mut">—</td><td class="tot mut">—</td></tr>';
+}
+$('sb').innerHTML = h + '</tbody>';
+$('sbsub').textContent = `${D.coders.length} coders × ${D.tickets.length} tickets × ${D.reps} repeats`;
+$('sbfoot').innerHTML = Object.entries(ST).map(([k, v]) => `<span><i class="pip ${k}"></i>${v}</span>`).join('') +
+  '<span><i class="pip running"></i>running</span><span><i class="pip pending"></i>queued</span><span><i class="pip none"></i>not started</span><span>Superscripts point to the failed-runs list. Pass ≥1× and pass every count tickets with a shippable repeat, over finished repeats.</span>';
+
+// ---- rounds strip
+$('cap').textContent = D.limits.roundCap;
+const rsEl = $('rs'); rsEl.style.setProperty('--nt', D.tickets.length);
+let rs = `<div></div>${D.tickets.map((t) => `<div class="hd"><span class="mono">${esc(t.id)}</span><div class="axis mono">${[0, 1, 2, 3, 4, 5].map((i) => `<span>${i}</span>`).join('')}</div></div>`).join('')}`;
+for (const c of D.coders) {
+  rs += `<div class="rsn"><span class="sw" style="background:${col(c.id)}"></span>${esc(c.name)}</div>`;
+  for (const t of D.tickets) {
+    const mine = runs.filter((r) => r.coder === c.id && r.ticket === t.id);
+    rs += `<div class="track${mine.length ? '' : ' empty'}">${[0, 1, 2, 3, 4, 5].map((i) => `<div class="slot${i === D.limits.roundCap ? ' cap' : ''}">${mine.filter((r) => Math.min(r.rounds, 5) === i).map((r) => `<span class="d ${st(r)}" ${tipAttr(runTip(r))}></span>`).join('')}</div>`).join('')}</div>`;
+  }
+}
+rsEl.innerHTML = rs;
+
+// ---- failed runs
+const notesHtml = (r) => r.notes && r.notes.length ? `<details><summary>${r.notes.length} note${r.notes.length === 1 ? '' : 's'}</summary><ul>${r.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></details>` : '';
+$('fails').innerHTML = fails.length ? fails.map((r, i) => `<li id="f${i + 1}"><span class="n">${i + 1}</span><div>
+  <div class="${r.rootCause ? 'rc' : 'rc na'}">${esc(r.rootCause || 'not yet analysed')}</div>
+  <div class="w"><span class="sw" style="background:${col(r.coder)};width:8px;height:8px;margin-right:5px"></span>${esc(C[r.coder].name)} · <span class="mono">${esc(r.ticket)}</span> rep ${r.rep} · <span class="out">${esc(r.outcome)}</span> · hidden ${hid(r)} · ${r.rounds} rounds · ${mins(r.wallMin)}</div>
+  ${notesHtml(r)}</div></li>`).join('') : '<li class="empty-msg">Every counted run so far is shippable.</li>';
+
+// ---- scatter
+const W = 640, H = 300, ml = 42, mr = 16, mt = 12, mb = 36, pw = W - ml - mr, ph = H - mt - mb;
+const maxWall = Math.max(30, ...runs.map((r) => r.wallMin));
+const step = [5, 10, 15, 30, 60, 90, 120].find((s) => maxWall * 1.08 / s <= 7) || 180;
+const XM = Math.ceil(maxWall * 1.08 / step) * step;
+const X = (m) => ml + m / XM * pw, Y = (p) => mt + (1 - p) * ph;
+const SH = ['circle', 'square', 'triangle', 'diamond'], shapeOf = Object.fromEntries(D.tickets.map((t, i) => [t.id, SH[i % SH.length]]));
+const mark = (s, x, y, r, c, fill, w = 2) => {
+  const a = `stroke="${c}" stroke-width="${w}" fill="${fill ? c : 'var(--card)'}"`;
+  return s === 'circle' ? `<circle cx="${x}" cy="${y}" r="${r}" ${a}/>` : s === 'square' ? `<rect x="${x - r * .9}" y="${y - r * .9}" width="${r * 1.8}" height="${r * 1.8}" rx="1.5" ${a}/>`
+    : s === 'triangle' ? `<path d="M${x} ${y - r * 1.15}L${x + r * 1.05} ${y + r * .75}L${x - r * 1.05} ${y + r * .75}Z" ${a}/>` : `<path d="M${x} ${y - r * 1.2}L${x + r * 1.1} ${y}L${x} ${y + r * 1.2}L${x - r * 1.1} ${y}Z" ${a}/>`;
+};
+let g = '';
+[0, .25, .5, .75, 1].forEach((p) => g += `<line x1="${ml}" x2="${W - mr}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--bd)"/><text x="${ml - 6}" y="${Y(p) + 4}" text-anchor="end">${p * 100}%</text>`);
+for (let m = 0; m <= XM; m += step) g += `<text x="${X(m)}" y="${H - mb + 16}" text-anchor="middle">${m}</text>`;
+g += `<text x="${ml + pw / 2}" y="${H - 3}" text-anchor="middle">wall-clock minutes</text>`;
+const seen = {};
+for (const r of runs.filter((r) => r.hidden)) {
+  const p = r.hidden[0] / r.hidden[1], key = Math.round(r.wallMin) + '|' + p, o = (seen[key] = (seen[key] || 0) + 1) - 1;
+  const x = X(r.wallMin) + o * 8, y = Y(p);
+  g += `<g ${tipAttr(runTip(r))}><circle cx="${x}" cy="${y}" r="11" fill="transparent"/>${mark(shapeOf[r.ticket], x, y, 5.5, 'var(--card)', true, 6)}${mark(shapeOf[r.ticket], x, y, 5.5, col(r.coder), r.clean)}</g>`;
+}
+$('scsub').textContent = `One mark per counted run with a hidden-test score (${runs.filter((r) => r.hidden).length} of ${runs.length}). Filled = review reached CLEAN; hollow = it did not. Caps: ${D.limits.coderCapMin} min of coder time, ${D.limits.runCapMin} min per run.`;
+$('scatter').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scatter of hidden-test pass rate against wall-clock minutes, one mark per run">${g}</svg>`;
+const swSvg = (s, fill) => `<svg width="14" height="14" viewBox="0 0 14 14" style="width:14px;display:inline">${mark(s, 7, 7.5, 4.3, 'var(--mf)', fill)}</svg>`;
+$('sleg').innerHTML = D.coders.map((c) => `<span><i class="dot" style="background:${col(c.id)};margin:0"></i>${esc(c.name)}</span>`).join('') +
+  D.tickets.filter((t) => started.has(t.id)).map((t) => `<span>${swSvg(shapeOf[t.id], true)}${esc(t.id)} <span style="opacity:.8">${esc(t.size || '')}</span></span>`).join('') +
+  `<span>${swSvg('circle', false)}not CLEAN</span>`;
+
+// ---- token split
+const tok = D.coders.map((c) => { const rs = runs.filter((r) => r.coder === c.id); return { c, n: rs.length, coder: sum(rs.map((r) => r.tokCoder)), fable: sum(rs.map((r) => r.tokFable)) }; });
+const tmax = Math.max(1, ...tok.map((a) => a.coder + a.fable));
+$('bars').innerHTML = tok.map((a) => {
+  if (!a.n) return `<div class="br none"><div class="top"><span><i class="dot" style="background:${col(a.c.id)}"></i>${esc(a.c.name)}</span><span>no counted runs</span></div></div>`;
+  const t = a.coder + a.fable, parts = [['coder', a.coder], ['Fable', a.fable]];
+  return `<div class="br"><div class="top"><span><i class="dot" style="background:${col(a.c.id)}"></i>${esc(a.c.name)} <span class="mut">${a.n} run${a.n === 1 ? '' : 's'}</span></span><b>${tk(t)}</b></div>
+  <div class="stk" style="width:${t / tmax * 100}%">${parts.map(([k, v], i) => `<i style="width:${v / t * 100}%;background:${col(a.c.id)};opacity:${OP[i]}" ${tipAttr(`${a.c.name} · ${k} tokens\n${tk(v)} total · ${tk(v / a.n)} per run`)}></i>`).join('')}</div>
+  <div class="seg"><span>coder ${tk(a.coder)}</span><span>Fable ${tk(a.fable)} · ${tk(a.fable / a.n)}/run</span></div></div>`;
+}).join('');
+$('bleg').innerHTML = ['coder', 'Fable (orchestrator)'].map((n, i) => `<span><i class="dot" style="background:var(--fg);opacity:${OP[i]};margin:0"></i>${n}</span>`).join('') + '<span>reviewer: not measured</span>';
+
+// ---- ledger per coder
+const fMed = med(front.map((r) => r.wallMin));
+const pips = (n, of) => `<span class="pips">${Array.from({ length: of }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+$('ledger').innerHTML = `<thead><tr><th>Coder</th><th>Shippable</th><th>Correct</th><th>Total $ (API)</th><th>$ / shippable</th><th>Median wall</th><th>Median coder</th><th>Median review</th><th>Fable tok / run</th><th>Median<br>rounds</th><th>Hidden passed</th><th>Median tok/s</th><th>Pass ≥1×</th><th>Pass every</th><th>Median<br>rank</th><th>Voided<br>attempts</th></tr></thead><tbody>` +
+  D.coders.map((c) => {
+    const s = D.summary[c.id], rs = runs.filter((r) => r.coder === c.id), loc = c.kind === 'local', v = D.voided[c.id] || 0;
+    const name = `<td><i class="dot" style="background:${col(c.id)}"></i><b>${esc(c.name)}</b> <span class="mut" style="font-size:11px">${c.kind}</span></td>`;
+    if (!s) return `<tr>${name}<td colspan="14" class="mut" style="text-align:left">no counted runs</td><td>${v || '—'}</td></tr>`;
+    const scored = new Set(rs.map((r) => r.ticket)).size, hs = rs.filter((r) => r.hidden), tps = med(rs.map((r) => r.tps).filter((x) => x != null));
+    return `<tr>${name}<td><b>${s.shippable}/${s.total}</b></td><td>${s.correct}/${s.total}</td>
+      <td>${usd(s.costUsd)}${loc ? '<span class="x">Fable only</span>' : ''}</td><td>${s.shippable ? usd(s.costUsd / s.shippable) : '—'}</td>
+      <td>${mins(s.medianWallMin)}${fMed ? `<span class="x">${(s.medianWallMin / fMed).toFixed(1)}×</span>` : ''}</td><td>${mins(s.medianCoderMin)}</td><td>${mins(med(rs.map((r) => r.reviewMin)))}</td>
+      <td>${tk(s.fableTokPerRun)}</td><td>${s.medianRounds}</td><td>${sum(hs.map((r) => r.hidden[0]))}/${sum(hs.map((r) => r.hidden[1]))}</td><td>${tps == null ? '—' : Math.round(tps)}</td>
+      <td>${pips(s.passAtLeastOnce, scored)}${s.passAtLeastOnce}/${scored}</td><td>${pips(s.passEveryTime, scored)}${s.passEveryTime}/${scored}</td><td>${s.medianBlindRank ?? '—'}</td><td>${v || '—'}</td></tr>`;
+  }).join('') + '</tbody>';
+
+// ---- every run
+const order = [...runs].sort((a, b) => D.tickets.findIndex((t) => t.id === a.ticket) - D.tickets.findIndex((t) => t.id === b.ticket) || a.rep - b.rep || SLOT[a.coder] - SLOT[b.coder]);
+$('runs').innerHTML = `<thead><tr><th>Run</th><th>Outcome</th><th class="r">Hidden</th><th class="r">Rounds</th><th class="r">Wall</th><th class="r">Coder</th><th class="r">Review</th><th class="r">Fable</th><th class="r">Coder tok</th><th class="r">Fable tok</th><th class="r">$ coder</th><th class="r">$ Fable</th><th class="r">tok/s</th><th>Ended</th><th>Notes</th></tr></thead><tbody>` +
+  order.map((r) => `<tr><td><i class="pip ${st(r)}" style="margin-right:7px;vertical-align:-1px" ${tipAttr(ST[st(r)])}></i><span class="mono">${esc(r.runId)}</span></td><td><span class="out">${esc(r.outcome)}</span></td>
+    <td class="r">${hid(r)}</td><td class="r">${r.rounds}</td><td class="r">${mins(r.wallMin)}</td><td class="r">${mins(r.coderMin)}</td><td class="r">${mins(r.reviewMin)}</td><td class="r">${mins(r.fableMin)}</td>
+    <td class="r">${tk(r.tokCoder)}</td><td class="r">${tk(r.tokFable)}</td><td class="r">${C[r.coder].kind === 'local' ? '<span class="mut">local</span>' : usd(r.usdCoder)}</td><td class="r">${usd(r.usdFable)}</td>
+    <td class="r">${r.tps == null ? '—' : Math.round(r.tps)}</td><td class="mut">${et(r.endedAt)}</td><td class="nt">${notesHtml(r) || '<span class="mut">—</span>'}</td></tr>`).join('') + '</tbody>';
+
+// ---- notes
+const voidLine = D.coders.filter((c) => D.voided[c.id]).map((c) => `${esc(c.name)} ${D.voided[c.id]}`).join(', ');
+$('foot').innerHTML = [
+  '<b>Counted run</b>: per ticket, coder and repeat, the last attempt the audit did not void. Up to two retries are allowed per repeat.',
+  `<b>Voided attempts</b> are not scored: ${voidLine || 'none so far'}.`,
+  '<b>Reviewer</b> (codex-review, gpt-6.1-sol) tokens and cost are not measured: codex-review exposes no usage. It is shown as rounds and time only, and no $ figure includes it.',
+  ...(D.coders.some((c) => c.kind === 'local') ? [`<b>Local coders</b> (${D.coders.filter((c) => c.kind === 'local').map((c) => esc(c.name)).join(', ')}) cost no API $; their $ is the Fable orchestrator alone, and GPU power is not counted.`] : []),
+  '<b>Rank</b>: the median of the <code>blindRank</code> values stored in run.json (1 = best). The field holds whatever was written to it. <code>bench rank record</code> stores a ranking made by hand of each ticket\'s repeat-1 diffs, read with the coder names hidden. In the benchmark this harness was built for, a separate script filled the field by a size rule instead: per ticket and repeat, shippable runs first, then fewest changed lines (added plus deleted).',
+  ...(D.coders.some((c) => c.id === 'neon') ? ['<b>Neon</b> runs through agy, which reports no $. It is priced at the Gemini API list price ($3 input, $0.15 cached input, $15 output per 1M tokens; thinking bills as output) so it compares with the others.'] : []),
+  '<b>Tokens</b> are tokens processed, including cache reads. Fable is the /ec-implement orchestrator, the same model for every coder.',
+  `<b>Pass ≥1×</b> and <b>pass every</b> count tickets where some or every finished repeat was shippable; repeats still running can change them. Caps: ${D.limits.roundCap} review rounds, ${D.limits.coderCapMin} min of coder time, ${D.limits.runCapMin} min per run.`,
+  `Batch started ${et(D.batchCreatedAt)}; skills <span class="mono">${esc(String(D.skillsSha).slice(0, 7))}</span>. Root causes are written by hand into run.json after reading the trace.`,
+].map((x) => `<li>${x}</li>`).join('');
+
+// ---- tooltips
+const tip = $('tip');
+const show = (el, x, y) => { tip.textContent = el.getAttribute('data-tip'); tip.style.opacity = 1; const w = tip.offsetWidth, hh = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 12)) + 'px'; tip.style.top = (y + hh + 20 > innerHeight ? y - hh - 12 : y + 14) + 'px'; };
+document.addEventListener('pointermove', (e) => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el) show(el, e.clientX, e.clientY); else tip.style.opacity = 0; });
+document.addEventListener('focusin', (e) => { const el = e.target.closest('[data-tip]'); if (!el) return; const b = el.getBoundingClientRect(); show(el, b.right, b.top); });
+document.addEventListener('focusout', () => { tip.style.opacity = 0; });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "model-bench",
+  "private": true,
+  "license": "MIT",
+  "repository": "github:eibrahim/model-bench",
+  "type": "module",
+  "packageManager": "pnpm@10.28.2",
+  "scripts": {
+    "test": "node --import ./test/clean-env.ts --test \"test/**/*.test.ts\""
+  },
+  "engines": {
+    "node": "^22.18.0 || >=23.6.0"
+  }
+}

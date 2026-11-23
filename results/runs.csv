@@ -1,0 +1,37 @@
+coder,model,ticket,repeat,outcome,shippable,hidden_passed,hidden_total,review_rounds,wall_minutes,coder_minutes,coder_tokens,orchestrator_tokens,coder_usd,orchestrator_usd
+Opus,claude-opus-5-5,T1,1,CLEAN,true,10,10,1,6.2,2.2,2247103,2181610,1.4223,2.9262
+Opus,claude-opus-5-5,T1,2,CLEAN,true,10,10,1,4.9,1.6,1731086,2348359,1.1976,2.5013
+Opus,claude-opus-5-5,T2,1,CLEAN,true,18,18,2,67.4,36.7,6581719,4976196,3.6719,4.4418
+Opus,claude-opus-5-5,T2,2,CLEAN,true,18,18,2,52.9,30.1,4422611,4625709,3.2656,3.9818
+Opus,claude-opus-5-5,T3,1,CLEAN,true,9,9,1,49.1,28.8,8003866,3687455,4.9715,4.1455
+Opus,claude-opus-5-5,T3,2,CLEAN,true,9,9,4,115.2,64.2,16055282,9053647,9.8368,6.7316
+Astra,gpt-6-astra,T1,1,CLEAN,true,10,10,1,7.1,3.2,1016953,2161377,2.1226,2.7310
+Astra,gpt-6-astra,T1,2,CLEAN,true,10,10,2,11.4,4.9,1599912,4162027,3.3190,3.7782
+Astra,gpt-6-astra,T2,1,CLEAN,true,18,18,1,49.6,30.8,7908441,2810940,10.7711,3.5922
+Astra,gpt-6-astra,T2,2,CLEAN,true,18,18,2,68.2,37.1,9285602,5903746,12.7802,4.7894
+Astra,gpt-6-astra,T3,1,CLEAN,true,9,9,1,46.1,28.5,7684162,3300575,10.7819,3.6674
+Astra,gpt-6-astra,T3,2,CLEAN,true,9,9,2,66.5,31.4,9916573,5892441,13.8534,5.3545
+Neon,gemini-4-neon-high,T1,1,CLEAN,true,10,10,1,10.8,5.0,2583710,4068221,1.3444,4.2294
+Neon,gemini-4-neon-high,T1,2,CLEAN,true,10,10,1,8.0,4.5,2958360,2414236,1.3436,2.6795
+Neon,gemini-4-neon-high,T2,1,CLEAN,true,18,18,4,100.9,54.3,9186044,10598677,4.5748,6.8996
+Neon,gemini-4-neon-high,T2,2,CLEAN,true,18,18,1,42.7,23.4,5051760,3987267,2.1970,4.2645
+Neon,gemini-4-neon-high,T3,1,CLEAN,true,9,9,2,66.1,38.5,6677673,7496215,4.1768,6.4576
+Neon,gemini-4-neon-high,T3,2,CLEAN,true,9,9,3,87.5,44.3,5612486,7035458,3.6408,5.6573
+Haiku,claude-haiku-5-5,T1,1,CLEAN,true,10,10,1,5.7,1.9,2484002,2747646,0.1032,3.2936
+Haiku,claude-haiku-5-5,T1,2,CLEAN,true,10,10,2,8.7,3.0,3200416,3009910,0.1331,3.1629
+Haiku,claude-haiku-5-5,T2,1,CLEAN,true,18,18,2,59.4,25.6,14038444,6879011,0.9065,5.1067
+Haiku,claude-haiku-5-5,T2,2,HALTED,false,18,18,0,24.7,22.8,10006565,1514017,0.8575,2.0517
+Haiku,claude-haiku-5-5,T3,1,OUTSIDE READ,false,,,2,72.8,38.0,13233103,8159826,1.4712,6.4601
+Haiku,claude-haiku-5-5,T3,2,CLEAN,true,9,9,5,176.1,117.2,75341719,11705923,5.1443,8.3447
+Gemma,gemma4:31b,T1,1,CLEAN,true,10,10,1,38.2,32.3,1795685,4790566,0.0000,4.4196
+Gemma,gemma4:31b,T1,2,CLEAN,true,10,10,1,106.5,101.5,9112809,3003347,0.0000,5.1336
+Gemma,gemma4:31b,T2,1,CODER CAP,false,18,18,0,190.9,180.0,15594396,3794600,0.0000,5.7083
+Gemma,gemma4:31b,T2,2,CODER CAP,false,18,18,0,192.2,180.0,5498810,4003460,0.0000,5.8785
+Gemma,gemma4:31b,T3,1,CODER CAP,false,4,9,0,190.2,180.0,3414413,2561812,0.0000,4.3706
+Gemma,gemma4:31b,T3,2,CODER CAP,false,9,9,0,194.5,180.0,7046909,2182661,0.0000,4.5305
+Qwen,qwen3-coder-next:latest,T1,1,CLEAN,true,10,10,1,53.7,48.7,37031507,3111663,0.0000,3.4553
+Qwen,qwen3-coder-next:latest,T1,2,HALTED,false,2,10,0,18.1,15.6,12074728,1592956,0.0000,2.3626
+Qwen,qwen3-coder-next:latest,T2,1,CODER CAP,false,10,18,0,181.7,180.0,63651890,1353155,0.0000,3.3428
+Qwen,qwen3-coder-next:latest,T2,2,CODER CAP,false,3,18,0,181.9,180.0,53717525,1646442,0.0000,3.9772
+Qwen,qwen3-coder-next:latest,T3,1,CODER CAP,false,6,9,0,188.6,180.0,78699702,2207750,0.0000,4.5635
+Qwen,qwen3-coder-next:latest,T3,2,CODER CAP,false,2,9,0,188.4,180.0,45746524,1874963,0.0000,4.1823
