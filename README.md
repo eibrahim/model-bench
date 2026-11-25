@@ -281,7 +281,9 @@ and coder logs, `final.diff`, the sandbox profile used, and `run.json`.
 [results/runs.csv](results/runs.csv) has the 36 counted runs of the benchmark this harness was built for, one row per
 run: coder, model, ticket (T1 to T3), repeat, outcome, hidden tests passed, review rounds, minutes, tokens and cost at
 API list prices. [results/README.md](results/README.md) explains each column and what to keep in mind when reading the
-numbers. The tickets, their hidden tests and the run logs are private and are not in this repository.
+numbers. [results/addendum-runs.csv](results/addendum-runs.csv) has 8 later re-runs of the two local coders, reported
+next to the 36, not in place of them. The tickets, their hidden tests and the run logs are private and are not in this
+repository.
 
 ## Tests
 
@@ -309,6 +311,8 @@ model, login or network.
 
 - **The sandbox contains a coder that wanders. It does not stop a hostile one.** One deliberate escape stays open, and
   the audit catches only its plain forms. [docs/sandbox.md](docs/sandbox.md) lists the risks that were accepted.
+- **The audit does not flag edits outside the worktree.** A coder that makes its edits in the sandbox repo's main
+  checkout instead of its worktree is not caught, and the run then scores the unchanged worktree.
 - **Three sandbox edge cases are open.** Each needs an unusual setup, and [docs/sandbox.md](docs/sandbox.md) describes
   them under "Known limitations":
   - A Codex home placed inside a folder that is writable through a numbered launcher's symlinks, or through a wildcard

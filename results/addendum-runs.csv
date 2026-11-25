@@ -1,0 +1,9 @@
+coder,model,ticket,repeat,outcome,shippable,hidden_passed,hidden_total,review_rounds,wall_minutes,coder_minutes,coder_tokens,orchestrator_tokens,coder_usd,orchestrator_usd
+Gemma,gemma4:31b,T2,3,CODER CAP,false,18,18,1,206.8,180.0,13298290,6749222,0.0000,8.3181
+Gemma,gemma4:31b,T2,4,CLEAN,true,18,18,3,221.0,174.6,10278445,10403866,0.0000,10.9058
+Gemma,gemma4:31b,T3,3,CODER CAP,false,2,9,0,189.4,180.0,10716531,2191923,0.0000,7.4041
+Gemma,gemma4:31b,T3,4,CODER CAP,false,7,9,0,188.3,180.0,8399844,1929202,0.0000,3.8852
+Qwen,qwen3-coder-next:latest,T2,3,CODER CAP,false,18,18,0,182.3,180.0,74042029,2099818,0.0000,4.7852
+Qwen,qwen3-coder-next:latest,T2,4,HALTED,false,,,0,122.6,120.8,68271446,1444374,0.0000,3.7541
+Qwen,qwen3-coder-next:latest,T3,3,OUTSIDE READ,false,,,0,193.4,180.0,75378848,5495137,0.0000,4.6168
+Qwen,qwen3-coder-next:latest,T3,4,HALTED,false,,,0,122.3,120.0,26690200,1699931,0.0000,3.8902

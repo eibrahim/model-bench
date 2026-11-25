@@ -42,3 +42,14 @@ Minutes are rounded to 0.1 and dollars to four decimals.
 - **Some records were changed after their runs.** One run was audited again with `bench reaudit`. Two had only their
   hidden tests run again with `bench rescore`. Neon's six records were corrected for a token-counting bug: the harness
   had counted thinking tokens twice.
+
+## The addendum: 8 local re-runs
+
+`addendum-runs.csv` has 8 runs made after the 36, in the same columns: Gemma and Qwen on T2 and T3, repeats 3 and 4.
+In the 36, Claude Code assumed a 1,000,000-token context window for the two local coders while Ollama served 262,144.
+The re-runs set the window to 262,144. They are reported next to the 36 and do not replace them.
+
+- **Two Qwen runs have no hidden-test score:** T2 and T3, repeat 4. Qwen made its edits in the sandbox repo's main
+  checkout, not in its worktree, so the recorded diff is empty and the hidden tests ran on unchanged code. Both rows
+  show `HALTED`, not shippable, with the hidden-test columns empty.
+- **Qwen, T3, repeat 3 is `OUTSIDE READ`** and was not scored on hidden tests. The sandbox refused all five reads.
