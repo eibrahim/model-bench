@@ -78,20 +78,31 @@ const slim = (r: RunRecord) => ({
   rootCause: r.rootCause, notes: publicNotes(r.notes), endedAt: r.endedAt,
 });
 
+/** Only what the batch scheduled, so an addendum's report counts and lays out its own cells. */
+export function scheduled(b: Batch) {
+  return {
+    tickets: uniq(b.entries.map((e) => e.ticket)), coders: uniq(b.entries.map((e) => e.coder)),
+    reps: uniq(b.entries.map((e) => e.rep)).sort((x, y) => x - y),
+  };
+}
+
 export function reportData() {
   const b: Batch = JSON.parse(fs.readFileSync(path.join(PATHS.runsDir, 'batch.json'), 'utf8'));
   const { runs, cells, voided } = collect(b, readRec);
-  const tickets = uniq(b.entries.map((e) => e.ticket)).map((id) => {
+  const s = scheduled(b);
+  const tickets = s.tickets.map((id) => {
     try { const t = loadTicket(id); return { id, size: t.size, oneLine: t.oneLine, hiddenTotal: t.hiddenTotal }; }
     catch { return { id, size: null, oneLine: null, hiddenTotal: null }; }
   });
-  const coders = uniq(b.entries.map((e) => e.coder)).map((id) => {
+  const coders = s.coders.map((id) => {
     const c = CODERS[id];
     return { id, name: c.name, kind: c.kind, model: c.model, effort: c.effort ?? null };
   });
+  // shortcut: the template draws a full coders x tickets x reps grid with repeat slots 1..reps, so reps are renumbered
+  // to their slot (runs keep their real rep); a batch whose cells are not a full grid still shows "not started" gaps.
   return {
     generatedAt: new Date().toISOString(), batchCreatedAt: b.createdAt, skillsSha: b.skillsSha,
-    reps: Math.max(0, ...b.entries.map((e) => e.rep)), coders, tickets, cells, voided,
+    reps: s.reps.length, coders, tickets, cells: cells.map((c) => ({ ...c, rep: s.reps.indexOf(c.rep) + 1 })), voided,
     orchestrator: ORCHESTRATOR, reviewer: { model: REVIEWER, effort: REVIEWER_EFFORT },
     limits: { roundCap: LIMITS.reviewRounds, coderCapMin: LIMITS.coderMs / 60000, runCapMin: LIMITS.runMs / 60000 },
     summary: aggregate(runs).perCoder, runs: runs.map(slim),

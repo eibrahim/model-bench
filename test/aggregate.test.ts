@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { aggregate } from '../src/report/aggregate.ts';
-import { collect, publicNote, publicNotes, assertPublic, relabel } from '../src/report/build.ts';
+import { collect, scheduled, publicNote, publicNotes, assertPublic, relabel } from '../src/report/build.ts';
 import type { RunRecord } from '../src/run.ts';
 import type { Batch } from '../src/batch.ts';
 
@@ -53,6 +53,14 @@ test('collect counts the last non-VOID attempt, footnotes voids, and keeps pendi
   assert.deepEqual(c.runs.map((r) => r.runId), ['a2', 'q1']);
   assert.deepEqual(c.cells.map((x) => `${x.coder}:${x.state}:${x.runId ?? '-'}`), ['opus:done:a2', 'qwen:done:q1', 'gemma:running:-', 'opus:pending:-']);
   assert.deepEqual(c.voided, { opus: 1, gemma: 1 });
+});
+
+test('scheduled keeps only the batch\'s own coders, tickets and repeats', () => {
+  const e = (ticket: string, coder: string, rep: number) => ({ ticket, coder, rep, state: 'done', attempts: [] });
+  const b = { createdAt: '', skillsSha: '', paused: null, entries: [
+    e('T2', 'qwen', 3), e('T2', 'gemma', 3), e('T3', 'qwen', 4), e('T3', 'gemma', 4),
+  ] } as unknown as Batch;
+  assert.deepEqual(scheduled(b), { tickets: ['T2', 'T3'], coders: ['qwen', 'gemma'], reps: [3, 4] });
 });
 
 test('publicNote strips paths and shortens SHAs, keeps rescore and tool-version notes', () => {
